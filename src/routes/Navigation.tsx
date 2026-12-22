@@ -1,36 +1,42 @@
 import { BrowserRouter as Router, Routes, Route, NavLink, Navigate } from 'react-router-dom'
 import logo from '../logo.svg'
-import LazyPage from '../01-lazyload/pages/LazyPage'
-import LazyPage2 from '../01-lazyload/pages/LazyPage2'
-import LazyPage3 from '../01-lazyload/pages/LazyPage3'
+import { routes } from './routes'
+import { Suspense } from 'react'
+
+
 
 export const Navigation = () => {
   return (
+    <Suspense fallback={ <div> Cargando...</div>}>
     <Router>
       <div className="main-layout">
         <nav>
           <img src={logo} alt="React Logo" />
-          <ul>
-            <li>
-              <NavLink to="/lazy1" className={({ isActive }) => isActive ? 'nav-active' : ''}>lazy1</NavLink>
-            </li>
-            <li>
-              <NavLink to="/lazy2" className={({ isActive }) => isActive ? 'nav-active' : ''}>lazy2</NavLink>
-            </li>
-            <li>
-              <NavLink to="/lazy3" className={({ isActive }) => isActive ? 'nav-active' : ''}>Lazy3</NavLink>
-            </li>
-          </ul>
+            <ul>
+
+                {
+                  routes.map(route => (
+                    <li key={ route.to }>
+                        <NavLink  to={ route.to } className={({ isActive}) => isActive ? 'nav-active' : ''} >  {route.name }</NavLink>
+                    </li>
+                  ))
+                  
+                }
+                
+            </ul>
         </nav>
 
         <Routes>
-          <Route path="/lazy1" element={ <LazyPage /> } />
-          <Route path="/lazy2" element={<LazyPage2 />} />
-          <Route path="/lazy3" element={<LazyPage3 />} />
-        
-          <Route  path='/*'  element={ <Navigate to="/laxy1"/> } /> 
+
+          {
+            routes.map(route => (
+                <Route  key={ route.path }  path={ route.path }  element={<route.Component/>} />
+            ))
+          }
+          <Route  path='/*'  element={ <Navigate to={ routes[0].to} replace /> } /> 
         </Routes>
       </div>
     </Router>
+  </Suspense>
   )
 }
